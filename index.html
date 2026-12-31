@@ -11,6 +11,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script>
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const root = document.documentElement;
+  root.classList.add('cinematic-video-intro');
+  const introFallback = window.setTimeout(() => {
+    if (!root.classList.contains('cinematic-video-intro')) return;
+    root.classList.remove('cinematic-video-intro');
+    root.classList.add('intro-done');
+    document.getElementById('home')?.classList.add('intro-revealed', 'is-revealed');
+    document.getElementById('heroFilm')?.pause();
+    window.dispatchEvent(new Event('hero:reveal'));
+  }, 12000);
+  window.addEventListener('hero:reveal', () => window.clearTimeout(introFallback), { once:true });
+}
+</script>
 </head>
 <body>
 
@@ -62,10 +77,11 @@
 <!-- ============ CINEMATIC VIDEO HERO ============ -->
 <section class="hero" id="home" aria-label="Abid Ullah portfolio introduction">
   <div class="hero-film-wrap" id="film">
-    <video class="hero-film" id="heroFilm" autoplay playsinline preload="metadata" aria-label="Abid Ullah cinematic introduction video">
+    <video class="hero-film" id="heroFilm" autoplay playsinline preload="auto" poster="image/hero-intro-still.jpg" aria-label="Abid Ullah cinematic introduction video">
       <source src="video/Man_modeling_black_suit_b5e66748.mp4" type="video/mp4">
     </video>
   </div>
+  <img class="hero-still" src="image/hero-intro-still.jpg" alt="Abid Ullah wearing a black suit" fetchpriority="high">
   <div class="hero-film-overlay" aria-hidden="true"></div>
   <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
 
@@ -74,7 +90,6 @@
       <p class="hero-kicker"><span class="kicker-line"></span><span class="hero-kicker-copy"><span class="hero-kicker-word">BS COMPUTER SCIENCE GRADUATE</span><span class="hero-kicker-divider" aria-hidden="true">&middot;</span><span class="hero-kicker-word">PAKISTAN</span></span></p>
       <h1 class="hero-title" aria-label="Abid Ullah"><span class="hero-word" aria-hidden="true">Abid</span> <span class="grad-text hero-word" aria-hidden="true">Ullah</span></h1>
       <p class="hero-subtitle">Python Backend Developer <span aria-hidden="true">|</span> Django &amp; REST API Engineer</p>
-      <p class="hero-typing" aria-live="polite"><span class="typing-prefix">I build</span> <span id="typingText">reliable Django applications</span><span class="typing-caret" aria-hidden="true"></span></p>
       <p class="hero-desc">I build reliable web applications and REST APIs using Python and Django, focusing on backend architecture, database design, authentication and maintainable application development.</p>
       <div class="hero-stack" aria-label="Core technologies"><span>PYTHON</span><i></i><span>DJANGO</span><i></i><span>DJANGO REST FRAMEWORK</span><i></i><span>POSTGRESQL</span></div>
       <div class="hero-cta">
