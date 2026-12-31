@@ -138,4 +138,4 @@ const onScroll = () => {
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('load', onScroll);
 onScroll();
-backToTop?.querySelector('button')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+backToTop?.querySelector('button')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));

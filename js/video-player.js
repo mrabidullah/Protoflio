@@ -5,75 +5,63 @@
   if (!video || !hero) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let revealTimer = 0;
+  let fallbackTimer = 0;
   let revealed = false;
-  let startupFallback = 0;
-  let stalledFallback = 0;
 
+  // Try sound-on autoplay first. Browsers that reject audible autoplay can
+  // still start this same video muted so the hero keeps playing on refresh.
   video.muted = false;
   video.defaultMuted = false;
-  video.removeAttribute('muted');
   video.playsInline = true;
-  video.loop = false;
 
   const revealIntro = () => {
     if (revealed) return;
     revealed = true;
-    window.clearTimeout(startupFallback);
-    window.clearTimeout(stalledFallback);
-    hero.classList.add('intro-revealed', 'is-revealed');
-    document.documentElement.classList.remove('cinematic-video-intro');
+    window.clearTimeout(revealTimer);
+    window.clearTimeout(fallbackTimer);
+    hero.classList.add('is-revealed');
     document.documentElement.classList.add('intro-done');
-    loading?.classList.add('is-hidden');
-    if (!video.ended) video.pause();
     window.dispatchEvent(new Event('hero:reveal'));
   };
-
-  if (reduceMotion) {
-    revealIntro();
-    return;
-  }
-
+  const startSequence = () => {
+    if (revealed || revealTimer) return;
+    window.clearTimeout(fallbackTimer);
+    revealTimer = window.setTimeout(revealIntro, reduceMotion ? 0 : 6500);
+  };
   video.addEventListener('playing', () => {
-    window.clearTimeout(startupFallback);
-    window.clearTimeout(stalledFallback);
     loading?.classList.add('is-hidden');
+    startSequence();
   });
   video.addEventListener('canplay', () => loading?.classList.add('is-hidden'));
-  video.addEventListener('waiting', () => {
-    if (video.paused) return;
-    window.clearTimeout(stalledFallback);
-    stalledFallback = window.setTimeout(revealIntro, 5000);
-  });
-  video.addEventListener('ended', () => {
-    hero.classList.add('film-complete');
-    revealIntro();
-  });
+  video.addEventListener('waiting', () => loading?.classList.remove('is-hidden'));
   video.addEventListener('error', () => {
     if (loading) loading.textContent = 'FILM UNAVAILABLE';
+    window.setTimeout(() => loading?.classList.add('is-hidden'), 1800);
     revealIntro();
   });
-
-  // This timer only protects against a video that never starts; normal
-  // completion is driven exclusively by the native `ended` event.
-  startupFallback = window.setTimeout(() => {
-    if (video.paused || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) revealIntro();
-  }, 8000);
-
-  // Try sound first. Browsers that disallow audible autoplay reject this
-  // request; retry muted so the visual intro can still play automatically.
-  const playWithSoundFallback = async () => {
-    try {
-      await video.play();
-    } catch {
+  video.loop = false;
+  video.addEventListener('ended', () => {
+    hero.classList.add('film-complete');
+    video.pause();
+  });
+  fallbackTimer = window.setTimeout(revealIntro, reduceMotion ? 0 : 9000);
+  const playRequest = video.play();
+  if (playRequest && typeof playRequest.then === 'function') {
+    playRequest.then(startSequence).catch(() => {
       video.muted = true;
       video.defaultMuted = true;
-      video.setAttribute('muted', '');
-      try {
-        await video.play();
-      } catch {
-        revealIntro();
+      const mutedRequest = video.play();
+      if (mutedRequest && typeof mutedRequest.then === 'function') {
+        mutedRequest.then(startSequence).catch(() => {
+          if (loading) loading.classList.add('is-hidden');
+          revealIntro();
+        });
+      } else {
+        startSequence();
       }
-    }
-  };
-  playWithSoundFallback();
+    });
+  } else {
+    startSequence();
+  }
 })();

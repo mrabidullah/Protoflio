@@ -7,19 +7,19 @@
   if (reducedMotion.matches || !('IntersectionObserver' in window)) return;
 
   const heroCopy = document.getElementById('heroCopy');
+  heroCopy?.classList.add('hero-motion-ready');
   revealTargets.forEach(target => target.setAttribute('data-motion', ''));
   const mediaTargets = document.querySelectorAll('.about-photo img, .project-image, .project-thumb img, .hero-photo');
   mediaTargets.forEach(image => {
     image.setAttribute('data-motion', 'media');
   });
   const groupedTargets = document.querySelectorAll(
-    '.nav-links, .nav-actions, .hero-copy, .hero-cta, .hero-stats, .skills-grid, .services-grid, .projects-grid, .repo-grid, .edu-grid, .timeline, .about-points, .about-contact-row, .lang-tags'
+    '.nav-links, .nav-actions, .hero-copy, .hero-stats, .skills-grid, .services-grid, .projects-grid, .repo-grid, .edu-grid, .timeline, .about-points, .about-contact-row, .lang-tags'
   );
   groupedTargets.forEach(group => {
     const items = group.matches('.nav-links') ? group.querySelectorAll('.nav-link') : group.children;
     Array.from(items).forEach((item, index) => {
-      const buttonOffset = group.matches('.hero-cta') ? 325 : 0;
-      item.style.setProperty('--reveal-delay', `${Math.min(buttonOffset + index * 65, 390)}ms`);
+      item.style.setProperty('--reveal-delay', `${Math.min(index * 65, 325)}ms`);
     });
   });
 
@@ -31,16 +31,9 @@
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-  const heroTargets = [...document.querySelectorAll('#heroCopy [data-motion]')];
-  revealTargets.forEach(target => {
-    if (!target.closest('#heroCopy')) observer.observe(target);
-  });
+  revealTargets.forEach(target => observer.observe(target));
   mediaTargets.forEach(target => observer.observe(target));
   document.documentElement.classList.add('motion-ready');
-  window.addEventListener('hero:reveal', () => {
-    heroCopy?.classList.add('hero-motion-ready');
-    heroTargets.forEach(target => observer.observe(target));
-  }, { once:true });
   reducedMotion.addEventListener?.('change', event => {
     if (!event.matches) return;
     observer.disconnect();
