@@ -1772,18 +1772,28 @@ html.cinematic-video-intro #heroCopy {
 }
 @media (min-width:1025px) {
   .hero-inner {
-    grid-template-columns:minmax(0,48%) minmax(0,52%);
-    gap:0;
+    display:block;
   }
-  .hero-copy { max-width:690px; }
+  .hero-copy {
+    width:min(690px,48vw);
+    max-width:690px;
+    margin-right:auto;
+  }
   .hero-still {
-    inset:0 0 0 48%;
+    top:0;
+    right:0;
+    bottom:0;
+    left:auto;
     width:52%;
+    height:100%;
     object-position:center center;
   }
   .hero.intro-revealed .hero-film-wrap {
-    left:48%;
+    top:0;
     right:0;
+    bottom:0;
+    left:48%;
     width:52%;
+    height:100%;
   }
 }
