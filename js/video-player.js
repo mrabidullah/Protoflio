@@ -8,6 +8,7 @@
   let revealed = false;
   let startupFallback = 0;
   let stalledFallback = 0;
+  let audioUnlockedByUser = false;
 
   video.muted = false;
   video.defaultMuted = false;
@@ -53,6 +54,30 @@
     revealIntro();
   });
 
+  // Audible autoplay is blocked by many browsers. Use the first normal page
+  // interaction as the browser-approved gesture to turn the clip's audio on.
+  const unlockAudio = () => {
+    if (video.ended) return;
+    audioUnlockedByUser = true;
+    video.muted = false;
+    video.defaultMuted = false;
+    video.removeAttribute('muted');
+    for (const eventName of ['pointerdown', 'keydown', 'touchstart']) {
+      document.removeEventListener(eventName, unlockAudio, true);
+    }
+    const request = video.play();
+    if (request && typeof request.catch === 'function') {
+      request.catch(() => {
+        video.muted = true;
+        video.defaultMuted = true;
+        video.setAttribute('muted', '');
+      });
+    }
+  };
+  for (const eventName of ['pointerdown', 'keydown', 'touchstart']) {
+    document.addEventListener(eventName, unlockAudio, { capture:true, passive:true });
+  }
+
   // This timer only protects against a video that never starts; normal
   // completion is driven exclusively by the native `ended` event.
   startupFallback = window.setTimeout(() => {
@@ -65,6 +90,7 @@
     try {
       await video.play();
     } catch {
+      if (audioUnlockedByUser) return;
       video.muted = true;
       video.defaultMuted = true;
       video.setAttribute('muted', '');
